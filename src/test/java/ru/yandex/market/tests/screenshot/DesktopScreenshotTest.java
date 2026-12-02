@@ -61,4 +61,24 @@ class DesktopScreenshotTest extends BaseTest {
                 .tolerance(1.0)
                 .verify();
     }
+
+    @Test
+    @DisplayName("Логотип маркета")
+    void marketLogo() {
+        MainPage page = new MainPage().open();
+        VisualCheck.of("a[data-auto=logoMarketLink]", page.header().logo())
+                .verify();
+    }
+
+    @Test
+    @DisplayName("Каталог")
+    void catalog() {
+        MainPage page = new MainPage().open();
+        page.header().clickCatalogButton();
+        VisualCheck.of("[data-auto='catalog-content']", page.header().catalog())
+                .tolerance(2.0)
+                .verify();
+    }
+
+
 }

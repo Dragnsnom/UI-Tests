@@ -25,9 +25,25 @@ public class Header {
         return $("[data-auto=search-row]");
     }
 
+    public SelenideElement catalogButton() {
+        return $("[data-zone-name='catalog']");
+    }
+
+    public SelenideElement catalog() {
+        return $("[data-auto='catalog-content']");
+    }
+
     public SelenideElement searchInput() {
         // На mobile по тапу может открыться полноэкранный поиск со своим полем — берём видимое
         return $$("input[data-auto=search-input]").filter(visible).first();
+    }
+
+    public SelenideElement searchButton() {
+       return  $("button[data-auto=search-button]");
+    }
+
+    public SelenideElement regionSelect(){
+        return $("[data-auto='region-select']");
     }
 
     public SelenideElement logo() {
@@ -39,7 +55,7 @@ public class Header {
     }
 
     public SelenideElement tabBar() {
-        return $("nav[data-auto=navbar]");
+        return mobile ? $("nav[data-auto=navbar]") : $("nav[aria-label='Главное меню']");
     }
 
     @Step("Найти «{query}» через строку поиска")
@@ -55,7 +71,7 @@ public class Header {
         if (mobile) {
             input.pressEnter();
         } else {
-            $("button[data-auto=search-button]").click();
+            searchButton().click();
         }
     }
 
@@ -69,6 +85,16 @@ public class Header {
     public CartPage openCart() {
         clickCart();
         return new CartPage().waitLoaded();
+    }
+
+    @Step("Открыть каталог")
+    public void clickCatalogButton() {
+        catalogButton().click();
+    }
+
+    @Step("Нажать на выбор региона")
+    public void clickRegionSelect(){
+        regionSelect().click();
     }
 
     public void clickCart() {
