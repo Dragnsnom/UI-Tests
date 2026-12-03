@@ -1,5 +1,6 @@
 package ru.yandex.market.pages.components;
 
+import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
 import io.qameta.allure.Step;
 import ru.yandex.market.config.TestConfig;
@@ -42,6 +43,42 @@ public class Header {
         return $("nav[data-auto=navbar]");
     }
 
+    /** Логотип «Яндекс» слева от логотипа Маркета. */
+    public SelenideElement yandexLogo() {
+        return $("a[data-auto=logoYandexLink]");
+    }
+
+    /** Кнопка «Войти» для неавторизованного пользователя. */
+    public SelenideElement loginLink() {
+        return $("[data-zone-name=profile] a");
+    }
+
+    public SelenideElement searchButton() {
+        return $("button[data-auto=search-button]");
+    }
+
+    public SelenideElement clearSearchButton() {
+        return $("button[data-auto=clear-button]");
+    }
+
+    /** Категории под строкой поиска («Спешл», «Ultima», «Дом» ...). */
+    public ElementsCollection departments() {
+        return $$("[data-zone-name=departments] [data-zone-name=department]");
+    }
+
+    @Step("Ввести «{query}» в строку поиска, не отправляя")
+    public Header typeQuery(String query) {
+        searchInput().shouldBe(interactable).click();
+        Human.type(searchInput(), query);
+        return this;
+    }
+
+    @Step("Стереть текст в строке поиска")
+    public Header clearSearch() {
+        clearSearchButton().shouldBe(visible).click();
+        return this;
+    }
+
     @Step("Найти «{query}» через строку поиска")
     public SearchResultsPage search(String query) {
         submitSearch(query);
@@ -52,6 +89,9 @@ public class Header {
         searchInput().shouldBe(interactable).click();
         SelenideElement input = searchInput();
         Human.type(input, query);
+        // Через пару секунд после загрузки Маркет показывает попап «Войдите, и станет дешевле» — он перекрывает «Найти».
+        // Короткий запрос вводится быстрее, чем попап появляется, поэтому ждём его, а не только закрываем видимый
+        Popups.awaitAndDismiss(3000);
         if (mobile) {
             input.pressEnter();
         } else {
