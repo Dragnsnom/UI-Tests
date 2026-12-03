@@ -1,5 +1,6 @@
 package ru.yandex.market.tests.ui;
 
+import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.WebDriverRunner;
 import io.qameta.allure.Feature;
 import org.junit.jupiter.api.DisplayName;
@@ -11,10 +12,10 @@ import ru.yandex.market.pages.MainPage;
 import ru.yandex.market.pages.SearchResultsPage;
 import ru.yandex.market.pages.components.Popups;
 import ru.yandex.market.tests.BaseTest;
+import ru.yandex.market.utils.Human;
 
 import static com.codeborne.selenide.CollectionCondition.sizeGreaterThan;
-import static com.codeborne.selenide.Condition.attribute;
-import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.title;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -36,6 +37,17 @@ class MainPageTest extends BaseTest {
 
     @Test
     @DesktopOnly
+    @DisplayName("Пустой пробел не дает нажать по кнопке поиска")
+    void spaceSearch() {
+        MainPage page = new MainPage().open();
+        SelenideElement input = page.header().searchInput();
+        Human.type(input, " ");
+
+        page.header().searchButton().shouldHave(cssValue("pointer-events", "none"));
+    }
+
+    @Test
+    @DesktopOnly
     @DisplayName("Логотип ведёт на главную")
     void logoLeadsToMainPage() {
         new SearchResultsPage().open("iphone")
@@ -51,5 +63,26 @@ class MainPageTest extends BaseTest {
         new MainPage().open().header().clickCart();
 
         Popups.signInTitle().shouldBe(visible);
+    }
+
+    @Test
+    @DesktopOnly
+    @DisplayName("При клике на локацию гостю предлагается войти")
+    void guestRegionSelectShowsLogin() {
+        new MainPage().open().header().clickRegionSelect();
+
+        Popups.signInTitle().shouldBe(visible);
+    }
+
+    @Test
+    @DesktopOnly
+    @DisplayName("При клике на кнопку каталог откроется меню")
+    void openCatalogMenu() {
+        MainPage page = new MainPage().open();
+        page.header().clickCatalogButton();
+
+        page.header().catalog().shouldBe(visible);
+
+
     }
 }
