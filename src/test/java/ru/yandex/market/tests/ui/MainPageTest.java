@@ -1,5 +1,6 @@
 package ru.yandex.market.tests.ui;
 
+import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.WebDriverRunner;
 import io.qameta.allure.Feature;
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +12,7 @@ import ru.yandex.market.pages.MainPage;
 import ru.yandex.market.pages.SearchResultsPage;
 import ru.yandex.market.pages.components.Popups;
 import ru.yandex.market.tests.BaseTest;
+import ru.yandex.market.utils.Human;
 
 import static com.codeborne.selenide.CollectionCondition.sizeGreaterThan;
 import static com.codeborne.selenide.Condition.*;
@@ -35,12 +37,13 @@ class MainPageTest extends BaseTest {
 
     @Test
     @DesktopOnly
-    @DisplayName("Пустой пробел не запускает поиск")
+    @DisplayName("Пустой пробел не дает нажать по кнопке поиска")
     void spaceSearch() {
         MainPage page = new MainPage().open();
-        page.header().search(" ");
+        SelenideElement input = page.header().searchInput();
+        Human.type(input, " ");
 
-        page.header().searchButton().shouldBe(clickable);
+        page.header().searchButton().shouldHave(cssValue("pointer-events", "none"));
     }
 
     @Test
