@@ -52,4 +52,16 @@ class MainPageTest extends BaseTest {
 
         Popups.signInTitle().shouldBe(visible);
     }
+    @Test
+    @DisplayName("Подвал главной страницы отображается")
+    void footerIsVisible() {
+        new MainPage().open().footer().shouldBe(visible);
+    }
+
+    @Test
+    @DesktopOnly
+    @DisplayName("Корзина отображается на главной странице")
+    void cartIsVisible() {
+        new MainPage().open().header().cart().shouldBe(visible);
+    }
 }
